@@ -28,9 +28,9 @@ df3_h2 = pd.read_csv(os.path.join(data_etd, 'ETTh2.csv'), index_col='date')
 
 
 split_ratio = 0.8
-steps_ahead = [1, 2, 4]
-batch_sizes = [1, 64, 128]
-l_slops = [1,5, 10]
+steps_ahead = [1]#[1, 2, 4]
+batch_sizes = [64, 128]#[1, 64, 128]
+l_slops = [1]#[1,5, 10]
 
 # x,y = split_input_target(df_norm)
 # train_x, test_x, train_y, test_y = split_train_test(x,y)
@@ -66,37 +66,37 @@ for r in range(5):
             for l in l_slops:
 
                 #data water
-                print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nWater Dataset\n\n')
-                df_norm = min_max_scaling(df)
-                x, y = split_input_target(df_norm, step)
-                train_x, test_x, train_y, test_y = split_train_test(x,y)
-                nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
-                nfcm.initialize_loss_and_compile('regression')
-                time_callback = TimeHistory()
-                callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
-                history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
-                predictions = nfcm.predict_regression(test_x)
-                nfcm.statistics_regression(df[df.columns[-1]].iloc[-len(test_y):].to_numpy())
-                nfcm.statistics_regression_norm(test_y[:, -1])
+                # print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nWater Dataset\n\n')
+                # df_norm = min_max_scaling(df)
+                # x, y = split_input_target(df_norm, step)
+                # train_x, test_x, train_y, test_y = split_train_test(x,y)
+                # nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
+                # nfcm.initialize_loss_and_compile('regression')
+                # time_callback = TimeHistory()
+                # callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
+                # history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
+                # predictions = nfcm.predict_regression(test_x)
+                # nfcm.statistics_regression(df[df.columns[-1]].iloc[-len(test_y):].to_numpy(), df[df.columns[-1]].to_numpy())
+                # nfcm.statistics_regression_norm(test_y[:, -1])
                 
                 
-                os.chdir(path)
-                os.chdir(path_water)
-                learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
-                xticks = []
-                for i in range(0, len(test_y), 50):
-                    xticks.append(i)
-                prediction_plot(test_y[:, -1], predictions, xticks, indx[-len(test_y):][xticks], 'water $m^3$ norm', True, f'step{step}_batch{batch}_l{l}',show = False)
+                # os.chdir(path)
+                # os.chdir(path_water)
+                # learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
+                # xticks = []
+                # for i in range(0, len(test_y), 50):
+                #     xticks.append(i)
+                # prediction_plot(test_y[:, -1], predictions, xticks, indx[-len(test_y):][xticks], 'water $m^3$ norm', True, f'step{step}_batch{batch}_l{l}',show = False)
 
-                with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
-                    f.write(f'MSE = {nfcm.mse}\n')
-                    f.write(f'MAE = {nfcm.mae}\n')
-                    f.write(f'MAPE = {nfcm.mape}\n')
-                    f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
-                    f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
-                    f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
-                    f.write(f'Epochs = {len(history.history["loss"])}')
-                np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
+                # with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
+                #     f.write(f'MSE = {nfcm.mse}\n')
+                #     f.write(f'MAE = {nfcm.mae}\n')
+                #     f.write(f'MAPE = {nfcm.mape}\n')
+                #     f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
+                #     f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
+                #     f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
+                #     f.write(f'Epochs = {len(history.history["loss"])}')
+                # np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
 
 
                 #data panama
@@ -115,7 +115,7 @@ for r in range(5):
                 callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
                 history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
                 predictions = nfcm.predict_regression(test_x)
-                nfcm.statistics_regression(df2[df2.columns[0]].iloc[-len(test_y):])
+                nfcm.statistics_regression(df2[df2.columns[0]].iloc[-len(test_y):].to_numpy(), df2[df2.columns[0]].to_numpy())
                 nfcm.statistics_regression_norm(test_y[:, -1])
 
                 os.chdir(path)
@@ -147,7 +147,7 @@ for r in range(5):
                 callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
                 history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
                 predictions = nfcm.predict_regression(test_x)
-                nfcm.statistics_regression(df3_h1[df3_h1.columns[-1]].iloc[-len(test_y):].to_numpy())
+                nfcm.statistics_regression(df3_h1[df3_h1.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h1[df3_h1.columns[-1]].to_numpy())
                 nfcm.statistics_regression_norm(test_y[:, -1])
 
                 os.chdir(path)
@@ -180,7 +180,7 @@ for r in range(5):
                 callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
                 history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
                 predictions = nfcm.predict_regression(test_x)
-                nfcm.statistics_regression(df3_h2[df3_h2.columns[-1]].iloc[-len(test_y):].to_numpy())
+                nfcm.statistics_regression(df3_h2[df3_h2.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h2[df3_h2.columns[-1]].to_numpy())
                 nfcm.statistics_regression_norm(test_y[:, -1])
 
                 os.chdir(path)
@@ -258,3 +258,28 @@ for r in range(5):
 # callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 15, restore_best_weights=True)]
 # history = nfcm2.model.fit(train_x_pnm, train_y_pnm, batch_size=1, epochs = 500, validation_split = 0.2, callbacks = callbacks)
 # predictions = nfcm2.predict(test_x_pnm)
+
+# water_matrices = np.load('step1_batch1_l1.npy')
+
+
+# fig, ((ax, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 9))
+
+# im, cbar = heatmap(water_matrices[1,:,:,0], df.columns, df.columns,ax = ax, cmap = 'coolwarm')
+# texts = annotate_heatmap(im, size = 8)
+# ax.set_title('May')
+
+# im, cbar = heatmap(water_matrices[60,:,:,0], df.columns, df.columns,ax = ax2, cmap = 'coolwarm')
+# texts = annotate_heatmap(im, size = 8)
+# ax2.set_title('July')
+
+# im, cbar = heatmap(water_matrices[120,:,:,0], df.columns, df.columns,ax = ax3, cmap = 'coolwarm')
+# texts = annotate_heatmap(im, size = 8)
+# ax3.set_title('September')
+
+# im, cbar = heatmap(water_matrices[200,:,:,0], df.columns, df.columns,ax = ax4, cmap = 'coolwarm')
+# texts = annotate_heatmap(im, size = 8)
+# ax4.set_title('December')
+
+# plt.tight_layout()
+# plt.savefig('weight_matrices.png', dpi = 600)
+# plt.show()

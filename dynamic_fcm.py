@@ -6,7 +6,7 @@
 import tensorflow as tf 
 from tensorflow import keras 
 import numpy as np 
-from sklearn.preprocessing import MinMaxScaler
+#from sklearn.preprocessing import MinMaxScaler
 from fcm_libr_tensorflow import *
 import time
 
@@ -160,19 +160,24 @@ class neural_fcm:
     
     def statistics_regression(
         self,
+        real_array_test,
         real_array,
     ):
         '''
         caulculate the regression statistics for the actual scale
         Args:
-            real_array: the numpy array of the output in actual scale
+            real_array_test: the numpy array of the output in actual scale (testing)
+            real_array the numpy array in actual scale 
         '''
-        assert len(real_array) == len(self.predictions)
-        scaler = MinMaxScaler(feature_range=(real_array.min(), real_array.max()))
-        self.predictions_actual = scaler.fit_transform(self.predictions[:, None])[:,0]
-        self.mse = tf.losses.MSE(self.predictions_actual,real_array).numpy()
-        self.mae = tf.losses.MAE(self.predictions_actual,real_array).numpy()
-        self.mape = tf.losses.MAPE(tf.convert_to_tensor(self.predictions_actual, dtype = tf.float64),tf.convert_to_tensor(real_array, dtype=tf.float64)).numpy()
+        assert len(real_array_test) == len(self.predictions)
+        min_output =  real_array.min()
+        max_output = real_array.max()
+
+        X_std = (self.predictions.numpy() - 0) / (1 - 0) #0 the minimum in the normalized dataset, 1 the maximum in normalized dataset
+        self.predictions_actual = X_std * (max_output - min_output) + min_output
+        self.mse = tf.losses.MSE(self.predictions_actual,real_array_test).numpy()
+        self.mae = tf.losses.MAE(self.predictions_actual,real_array_test).numpy()
+        self.mape = tf.losses.MAPE(tf.convert_to_tensor(self.predictions_actual, dtype = tf.float64),tf.convert_to_tensor(real_array_test, dtype=tf.float64)).numpy()
         print(f'MSE = {np.round(self.mse, 4)}\nMAE = {np.round(self.mae, 4)}\nMAPE = {np.round(self.mape, 4)}\n')
 
 
