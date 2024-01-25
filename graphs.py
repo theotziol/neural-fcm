@@ -146,10 +146,10 @@ def prediction_plot(actual, predicted, xticks_locs, xticks_labels,ylabel, save =
     plt.plot(actual, label = 'Actual')
     plt.plot(predicted, label = 'Predicted')
     plt.title('Testing')
+    plt.xticks(xticks_locs, xticks_labels, rotation = 15)
     plt.legend()
     plt.xlabel('Time')
     plt.ylabel(ylabel)
-    plt.xticks(xticks_locs, xticks_labels, rotation = 30)
     if save:
         now = datetime.now()
         timestamp = int(datetime.timestamp(now))
