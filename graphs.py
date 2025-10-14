@@ -161,7 +161,30 @@ def prediction_plot(actual, predicted, xticks_locs, xticks_labels,ylabel, save =
 
 
 
+def calculate_and_plot_stats_of_matrices(list_of_predicted_matrices, index, title = ''):
+    '''
+    This function compares the statistics in the weight values among different runs by plotting them
+    Args:
+        list_of_predicted_matrices: list, that contais the weight_matrix predictions with shape (batch, h,w,c)
+        index: int, the index of the prediction to compare among runs
+        title: A title for the supplots graph
+    '''
+    _, h, w, _ = list_of_predicted_matrices[0].shape
+    c = len(list_of_predicted_matrices)
+    mean_weight_matrix = np.zeros((h,w,c))
+    for i in range(10):
+        mean_weight_matrix[:,:,i] = list_of_predicted_matrices[i][index,:,:,0]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
+    im, cbar = heatmap(np.mean(mean_weight_matrix, axis = -1), df.columns, df.columns,ax = ax, cmap = 'coolwarm')
+    texts = annotate_heatmap(im, size = 8)
+    ax.set_title('Average')
 
+    im, cbar = heatmap(np.std(mean_weight_matrix, axis = -1), df.columns, df.columns,ax = ax2, cmap = 'coolwarm')
+    texts = annotate_heatmap(im, size = 8)
+    ax2.set_title('std')
 
-
+    plt.tight_layout()
+    plt.suptitle(title)
+    plt.savefig(f'weight_matrices_water_average_std_index{index}.png', dpi = 1200)
+    plt.show()

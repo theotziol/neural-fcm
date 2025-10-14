@@ -1,4 +1,9 @@
-__py__cache
+__pycache__
 experiments
 data/skiathos
 *.docx
+timeseries_prediction.py 
+junks
+*.png
+*.npy
+figures

@@ -111,16 +111,16 @@ class neural_fcm:
         w3 = self.loss_weights_regression[2]
 
         diagonal = tf.linalg.diag_part(predicted[:,:,:,0])
-        if x.shape[0] == None:
-            shape = (1, x.shape[-1])
-        else:
-            shape = x.shape
-        exp_diagonal = tf.constant(0.0, shape = shape)
+        # if x.shape[0] == None:
+        #     shape = (1, x.shape[-1])
+        # else:
+        #     shape = x.shape
+        # exp_diagonal = tf.constant(0.0, shape = shape)
 
         error1 = tf.losses.MSE(x, y)
         error2 = tf.losses.MSE(x[ :,-1], y[:, -1] )
-        error3 = tf.losses.MSE(diagonal, exp_diagonal)
-        error4 = tf.losses.MSE(exp_diagonal, predicted[:, -1, :, 0])#the output concept
+        error3 = tf.math.reduce_mean(tf.math.square(diagonal))
+        error4 = tf.math.reduce_mean(tf.math.square(predicted[:, -1, :, 0]))#the output concept
         error = (w1 * error1) \
                 + (w2 * error2) \
                 + (w3 * error3) \

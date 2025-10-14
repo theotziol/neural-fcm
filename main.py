@@ -9,6 +9,7 @@ from datetime import datetime
 from graphs import *
 
 data_folder = 'data'
+fig_folder = 'figures'
 
 data_water = os.path.join(data_folder,'skiathos','data_water.csv')
 data_panama = os.path.join(data_folder,'panama','continuous dataset.csv')
@@ -28,9 +29,9 @@ df3_h2 = pd.read_csv(os.path.join(data_etd, 'ETTh2.csv'), index_col='date')
 
 
 split_ratio = 0.8
-steps_ahead = [1]#[1, 2, 4]
-batch_sizes = [64, 128]#[1, 64, 128]
-l_slops = [1]#[1,5, 10]
+steps_ahead = [1, 2, 4] #[1, 2, 4]
+batch_sizes = [64] #[64, 128]#[1, 64, 128]
+l_slops = [1, 5]#[1,5, 10]
 
 # x,y = split_input_target(df_norm)
 # train_x, test_x, train_y, test_y = split_train_test(x,y)
@@ -45,7 +46,7 @@ path = os.getcwd()
 now = datetime.now()
 dt_string = now.strftime("%d-%m-%Y-%H-%M")
 os.mkdir(os.path.join('experiments', dt_string))
-for r in range(5):
+for r in range(1):
     os.chdir(path)
     folder_name = f'run {r}'
     os.mkdir(os.path.join('experiments', dt_string, folder_name))
@@ -98,15 +99,52 @@ for r in range(5):
                 #     f.write(f'Epochs = {len(history.history["loss"])}')
                 # np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
 
+                # os.chdir(path)
+                # np.save(os.path.join('junks', f'step{step}_batch{batch}_l{l}_{r}.npy'), nfcm.predicted_matrices)
+
 
                 #data panama
-                print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nPanama Dataset\n\n')
-                df_norm = min_max_scaling(df2)
-                default_cols = df_norm.columns
-                columns_arrange = list(default_cols[1:])
-                columns_arrange.append(default_cols[0])
-                df_norm = df_norm[columns_arrange]
+                # print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nPanama Dataset\n\n')
+                # df_norm = min_max_scaling(df2)
+                # default_cols = df_norm.columns
+                # columns_arrange = list(default_cols[1:])
+                # columns_arrange.append(default_cols[0])
+                # df_norm = df_norm[columns_arrange]
 
+                # x, y = split_input_target(df_norm, step)
+                # train_x, test_x, train_y, test_y = split_train_test(x,y)
+                # nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
+                # nfcm.initialize_loss_and_compile('regression')
+                # time_callback = TimeHistory()
+                # callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
+                # history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
+                # predictions = nfcm.predict_regression(test_x)
+                # nfcm.statistics_regression(df2[df2.columns[0]].iloc[-len(test_y):].to_numpy(), df2[df2.columns[0]].to_numpy())
+                # nfcm.statistics_regression_norm(test_y[:, -1])
+
+                # os.chdir(path)
+                # os.chdir(path_panama)
+                # learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
+                # xticks = []
+                # for i in range(0, len(test_y[:500]), 50):
+                #     xticks.append(i)
+                
+                # df2.index = pd.to_datetime(df2.index)
+                # prediction_plot(test_y[:500, -1], predictions[:500], xticks, df2.index[-len(test_y):][xticks].strftime('%m-%d'), 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
+
+                # with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
+                #     f.write(f'MSE = {nfcm.mse}\n')
+                #     f.write(f'MAE = {nfcm.mae}\n')
+                #     f.write(f'MAPE = {nfcm.mape}\n')
+                #     f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
+                #     f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
+                #     f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
+                #     f.write(f'Epochs = {len(history.history["loss"])}')
+                # np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
+
+                #data etd1
+                print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nETD Dataset 1\n\n')
+                df_norm = min_max_scaling(df3_h1)
                 x, y = split_input_target(df_norm, step)
                 train_x, test_x, train_y, test_y = split_train_test(x,y)
                 nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
@@ -115,18 +153,17 @@ for r in range(5):
                 callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
                 history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
                 predictions = nfcm.predict_regression(test_x)
-                nfcm.statistics_regression(df2[df2.columns[0]].iloc[-len(test_y):].to_numpy(), df2[df2.columns[0]].to_numpy())
+                nfcm.statistics_regression(df3_h1[df3_h1.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h1[df3_h1.columns[-1]].to_numpy())
                 nfcm.statistics_regression_norm(test_y[:, -1])
 
                 os.chdir(path)
-                os.chdir(path_panama)
+                os.chdir(path_etd1)
                 learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
                 xticks = []
-                for i in range(0, len(test_y[:1000]), 50):
+                for i in range(0, len(test_y[:5000]), 500):
                     xticks.append(i)
-                
-                df2.index = pd.to_datetime(df2.index)
-                prediction_plot(test_y[:1000, -1], predictions[:1000], xticks, df2.index[-len(test_y):][xticks].strftime('%m-%d'), 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
+                df3_h1.index = pd.to_datetime(df3_h1.index)
+                prediction_plot(test_y[:5000, -1], predictions[:5000], xticks, df3_h1.index[-len(test_y):][xticks].strftime('%m-%d'), 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
 
                 with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
                     f.write(f'MSE = {nfcm.mse}\n')
@@ -138,70 +175,40 @@ for r in range(5):
                     f.write(f'Epochs = {len(history.history["loss"])}')
                 np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
 
-                #data etd1
-                # print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nETD Dataset 1\n\n')
-                # df_norm = min_max_scaling(df3_h1)
-                # x, y = split_input_target(df_norm, step)
-                # train_x, test_x, train_y, test_y = split_train_test(x,y)
-                # nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
-                # nfcm.initialize_loss_and_compile('regression')
-                # time_callback = TimeHistory()
-                # callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
-                # history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
-                # predictions = nfcm.predict_regression(test_x)
-                # nfcm.statistics_regression(df3_h1[df3_h1.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h1[df3_h1.columns[-1]].to_numpy())
-                # nfcm.statistics_regression_norm(test_y[:, -1])
 
-                # os.chdir(path)
-                # os.chdir(path_etd1)
-                # learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
-                # xticks = []
-                # for i in range(0, len(test_y[:500]), 50):
-                #     xticks.append(i)
-                # prediction_plot(test_y[:500, -1], predictions[:500], xticks, df3_h1.index[-len(test_y):][xticks], 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
+                #data etd2
+                print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nETD Dataset 2\n\n')
+                df_norm = min_max_scaling(df3_h2)
+                x, y = split_input_target(df_norm, step)
+                train_x, test_x, train_y, test_y = split_train_test(x,y)
+                nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
+                nfcm.initialize_loss_and_compile('regression')
+                time_callback = TimeHistory()
+                callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
+                history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
+                predictions = nfcm.predict_regression(test_x)
+                nfcm.statistics_regression(df3_h2[df3_h2.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h2[df3_h2.columns[-1]].to_numpy())
+                nfcm.statistics_regression_norm(test_y[:, -1])
 
-                # with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
-                #     f.write(f'MSE = {nfcm.mse}\n')
-                #     f.write(f'MAE = {nfcm.mae}\n')
-                #     f.write(f'MAPE = {nfcm.mape}\n')
-                #     f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
-                #     f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
-                #     f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
-                #     f.write(f'Epochs = {len(history.history["loss"])}')
-                # np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
+                os.chdir(path)
+                os.chdir(path_etd2)
+                learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
+                xticks = []
+                for i in range(0, len(test_y[:5000]), 500):
+                    xticks.append(i)
+                
+                df3_h2.index = pd.to_datetime(df3_h2.index)
+                prediction_plot(test_y[:5000, -1], predictions[:5000], xticks, df3_h2.index[-len(test_y):][xticks].strftime('%m-%d'), 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
 
-
-                # #data etd2
-                # print(f'\nRun {r}, Step (fcm-iter) {step}, Batch {batch}, l {l}\nETD Dataset 2\n\n')
-                # df_norm = min_max_scaling(df3_h2)
-                # x, y = split_input_target(df_norm, step)
-                # train_x, test_x, train_y, test_y = split_train_test(x,y)
-                # nfcm = neural_fcm(train_x.shape[-1],fcm_iter=step, l_slope=l)
-                # nfcm.initialize_loss_and_compile('regression')
-                # time_callback = TimeHistory()
-                # callbacks = [keras.callbacks.EarlyStopping(monitor = 'val_loss', patience = 10, restore_best_weights=True), time_callback]
-                # history = nfcm.model.fit(train_x, train_y, batch_size=batch, epochs = 500, validation_split = 0.2, callbacks = callbacks)
-                # predictions = nfcm.predict_regression(test_x)
-                # nfcm.statistics_regression(df3_h2[df3_h2.columns[-1]].iloc[-len(test_y):].to_numpy(), df3_h2[df3_h2.columns[-1]].to_numpy())
-                # nfcm.statistics_regression_norm(test_y[:, -1])
-
-                # os.chdir(path)
-                # os.chdir(path_etd2)
-                # learning_plot(history, name = f'step{step}_batch{batch}_l{l}',show = False)
-                # xticks = []
-                # for i in range(0, len(test_y[:500]), 50):
-                #     xticks.append(i)
-                # prediction_plot(test_y[:500, -1], predictions[:500], xticks, df3_h2.index[-len(test_y):][xticks], 'MWh norm', True, f'step{step}_batch{batch}_l{l}',show = False)
-
-                # with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
-                #     f.write(f'MSE = {nfcm.mse}\n')
-                #     f.write(f'MAE = {nfcm.mae}\n')
-                #     f.write(f'MAPE = {nfcm.mape}\n')
-                #     f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
-                #     f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
-                #     f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
-                #     f.write(f'Epochs = {len(history.history["loss"])}')
-                # np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
+                with open(f'stats_step{step}_batch{batch}_l{l}.txt', 'w') as f:
+                    f.write(f'MSE = {nfcm.mse}\n')
+                    f.write(f'MAE = {nfcm.mae}\n')
+                    f.write(f'MAPE = {nfcm.mape}\n')
+                    f.write(f'MSE (norm)= {nfcm.mse_norm}\n')
+                    f.write(f'MAE (norm)= {nfcm.mae_norm}\n')
+                    f.write(f'mean time per epoch = {np.mean(time_callback.times)} ms\n')
+                    f.write(f'Epochs = {len(history.history["loss"])}')
+                np.save(f'step{step}_batch{batch}_l{l}.npy', nfcm.predicted_matrices)
                 
 
                 
