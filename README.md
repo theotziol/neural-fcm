@@ -1,6 +1,6 @@
 # Dynamic Fuzzy Cognitive Map Optimization for Time Series Forecasting via Neural-FCM
 
-Neural-FCM application is under revision for publication in Soft Computing. See the application of Neural-FCM in [pattern recognition tasks](https://github.com/theotziol/neural-fcm)
+This work focuses on time series forecasting, and is an extension of the application of Neural-FCM in [pattern recognition tasks](https://github.com/theotziol/neural-fcm). It is currently under revision for publishing in Soft Computing. 
 
 ## Table of Contents
 
