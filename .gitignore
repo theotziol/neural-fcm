@@ -7,3 +7,6 @@ junks
 *.png
 *.npy
 figures
+reviewer3_results
+reviewer3_experiments.py
+.vscode
